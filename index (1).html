@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Coir Export Planner</title>
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Layout: title beside a live "shipment tag", sticky six-step tabs, one step on screen at a time */
+:root{--bg:#f3f4ef;--panel:#fcfcf9;--ink:#1f261f;--soft:#566055;--line:#d5d9cd;--coir:#8a4f24;--leaf:#2d6a45;--tag:#2f2418;--tagink:#f6efe4;--tagsoft:#cdbda7;--tint:#e8eee2;--bad:#a3271f;--badbg:#f8e3df;
+--head:'Bricolage Grotesque','Trebuchet MS',sans-serif;--body:'Source Sans 3',Verdana,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141712;--panel:#1d211a;--ink:#e9ebe3;--soft:#a9b1a4;--line:#363d31;--coir:#e0a168;--leaf:#85c99b;--tag:#2b2219;--tagink:#f6efe4;--tagsoft:#cdbda7;--tint:#262d21;--bad:#ff9d91;--badbg:#42201c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141712;--panel:#1d211a;--ink:#e9ebe3;--soft:#a9b1a4;--line:#363d31;--coir:#e0a168;--leaf:#85c99b;--tag:#2b2219;--tagink:#f6efe4;--tagsoft:#cdbda7;--tint:#262d21;--bad:#ff9d91;--badbg:#42201c;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.page{max-width:1080px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:24px;align-items:start}
+header>div{min-width:0}
+h1{font:700 clamp(26px,4vw,40px)/1.1 var(--head);margin:0 0 6px}
+h2{font:700 22px/1.2 var(--head);margin:0 0 12px;display:flex;gap:10px;align-items:baseline}
+h2 i{font-style:normal;color:var(--coir)}
+h3{font:600 16px var(--head);margin:18px 0 8px;color:var(--leaf)}
+p{margin:6px 0}
+.soft{color:var(--soft);font-size:14px}
+main{display:grid;gap:18px;min-width:0}
+section{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px;min-width:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--bg);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding-block:8px;border-bottom:3px solid var(--coir)}
+nav button{border-color:var(--line);background:var(--panel);text-align:left;min-width:0;padding:6px 10px}
+nav button b{display:block;font:700 18px var(--head);color:var(--coir)}
+nav button[aria-selected="true"]{background:var(--leaf);border-color:var(--leaf);color:var(--panel)}
+nav button[aria-selected="true"] b{color:var(--panel)}
+.pager{display:flex;justify-content:space-between;gap:8px;margin-top:20px}
+.ladder{display:grid;gap:6px}.ladder div{border-left:5px solid var(--coir);background:var(--tint);padding:8px 12px}
+.ladder div:nth-child(2){margin-left:3%}.ladder div:nth-child(3){margin-left:6%}.ladder div:nth-child(4){margin-left:9%}
+.ladder b{font:700 20px var(--head);margin-right:10px}
+.bar{display:grid;grid-template-columns:74px minmax(0,1fr) 44px;gap:10px;align-items:center;margin:6px 0;font-variant-numeric:tabular-nums}
+.track{background:var(--tint);border-radius:3px;height:14px;overflow:hidden}.track i{display:block;height:100%;background:var(--soft)}
+.bar.lead .track i,.track i.ok{background:var(--leaf)}.track i.over{background:var(--bad)}.bar.lead{font-weight:700}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:8px 0}.check input{margin-top:4px;accent-color:var(--leaf)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+table.text th,table.text td{text-align:left;white-space:normal}
+tr.win td{background:var(--tint);font-weight:700}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 24px}
+.stat b{display:block;font:700 28px var(--head);color:var(--coir);font-variant-numeric:tabular-nums}
+label{display:block;font-weight:600;font-size:15px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:2px 10px;align-items:center;margin:8px 0}
+.ctl label{grid-column:1/-1}
+input[type=range]{width:100%;accent-color:var(--leaf)}
+input[type=number]{width:100%;font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+button{font:600 14px var(--body);padding:6px 12px;border-radius:4px;border:1px solid var(--leaf);background:transparent;color:var(--ink);cursor:pointer}
+button[aria-pressed="true"]{background:var(--leaf);color:var(--panel)}
+:focus-visible{outline:3px solid var(--coir);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.note{background:var(--tint);padding:8px 12px;border-radius:4px;font-size:15px;margin-top:10px}
+.warn{background:var(--badbg);color:var(--bad);font-weight:600}
+.a{font-size:12px;font-weight:700;color:var(--coir);border:1px solid var(--coir);border-radius:3px;padding:0 4px;margin-left:4px;white-space:nowrap}
+.neg{color:var(--bad)}
+a{color:var(--leaf)}
+aside{background:var(--tag);color:var(--tagink);border-radius:6px;padding:14px 16px;min-width:0}
+aside h2{font-size:17px;border-bottom:1px dashed var(--tagsoft);padding-bottom:6px;justify-content:space-between}
+dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+dt{font-size:13px;color:var(--tagsoft)}
+dd{margin:0;font:700 19px var(--head);font-variant-numeric:tabular-nums}
+dd small{display:block;font:400 12px var(--body);color:var(--tagsoft)}
+aside button{color:var(--tagink);border-color:var(--tagsoft);padding:2px 10px}
+#mini{display:none}
+footer{color:var(--soft);font-size:13px}
+@media(max-width:760px){header{grid-template-columns:minmax(0,1fr)}nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav button{font-size:13px}
+#mini{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--tag);color:var(--tagink);justify-content:space-between;gap:8px;font:600 13px var(--body);padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}body{padding-bottom:70px}}
+</style>
+
+</head>
+<body>
+<div class="page">
+<header><div>
+<h1>Woven coir doormats: a year-one export plan</h1>
+<p>Six decisions, from product code to market access. Change an input and the shipment tag updates.</p>
+<p class="soft">Aman Agarwal · DM273012 · PGDM · Trade Analytics · HS 570220. Trade data: ITC Trade Map and Market Access Map. Tags marked <span class="a">A</span> are planning assumptions.</p></div>
+<aside aria-live="polite"><h2>Shipment tag <button type="button" id="reset">Reset</button></h2><dl>
+<div><dt>Ship to</dt><dd id="o-mkt"></dd></div>
+<div><dt>Edge</dt><dd id="o-edge"></dd></div>
+<div><dt>Volume, year 1</dt><dd id="o-vol"></dd></div>
+<div><dt>Revenue</dt><dd id="o-rev"></dd></div>
+<div><dt>Profit, base case</dt><dd id="o-pro"></dd></div>
+<div><dt>Break-even</dt><dd id="o-be"></dd></div>
+<div><dt>Worst-case profit</dt><dd id="o-worst"></dd></div>
+<div><dt>Readiness checks done</dt><dd id="o-ready"></dd></div></dl></aside>
+</header>
+<nav role="tablist" aria-label="Steps" id="tabs"></nav>
+<main>
+
+<section id="s1"><h2><i>1</i>Product and code</h2>
+<p><b>Woven coir doormat with pile, 75 × 45 cm, 1.8 kg</b><span class="a">A</span></p>
+<h3>Code ladder</h3><div class="ladder">
+<div><b>57</b>Chapter: carpets and other textile floor coverings</div>
+<div><b>5702</b>Heading: woven, not tufted or flocked</div>
+<div><b>570220</b>Subheading: floor coverings of coconut fibres (coir)</div>
+<div><b>57022010</b>US line in MacMap: coir, woven, with pile</div></div>
+<h3>What exactly we sell</h3>
+<p>A plain woven coir pile mat for home entrances, sold FOB Kochi to a US importer<span class="a">A</span>.</p>
+<p class="soft">Tufted or PVC-backed mats may fall under another code and are outside this plan.</p></section>
+
+<section id="s2"><h2><i>2</i>India's edge</h2>
+<div class="two">
+<div class="stat"><b>US$30.9 m</b>India's exports, 2025. Rank 1, 51.4% of the world's US$60.2 m.</div>
+<div class="stat"><b>−1.8% a year</b>India's export growth 2020–25. World: +0.4%. India's share was 57.2% in 2020.</div></div>
+<div class="two"><div><h3>RCA calculator, 2024 estimate</h3><div id="c-rca"></div><div class="note" id="rcaout"></div>
+<p class="soft">RCA = India's coir world share ÷ India's share of all world exports. The 1.8% is a rounded class figure.</p></div>
+<div><h3>Unit value check</h3><div class="btns" id="bases"></div><div class="note" id="uvout"></div></div></div>
+<h3>Selected rivals</h3>
+<div class="scroll"><table><tr><th>Rival</th><th>Coir exports 2025</th><th>World share</th><th>Destination overlap, ch. 57</th></tr>
+<tr><td>Viet Nam</td><td>US$14.5 m</td><td>24.2%</td><td>70.3</td></tr>
+<tr><td>China</td><td>US$3.3 m</td><td>5.4%</td><td>52.6</td></tr>
+<tr><td>Sri Lanka</td><td>US$1.4 m</td><td>2.3%</td><td>33.7</td></tr></table></div>
+<p class="soft">Overlap is a substitute for the class Export Similarity Index: it compares destinations for all carpets, not product baskets, and only these three countries were tested. India's 2025 quantity unit conflicts across years, so no 2025 price premium is claimed.</p></section>
+
+<section id="s3"><h2><i>3</i>Market choice</h2>
+<p>Change a weight and the scores, winner and top-down check update. Weights are rescaled to total 100%.</p>
+<div class="btns" id="presets"></div>
+<div class="two" id="weights"></div>
+<h3>Weighted score out of 5</h3><div id="bars"></div><div class="scroll"><table id="scores"></table></div>
+<div class="note" id="winnote" aria-live="polite"></div>
+<h3>Evidence (Trade Map)</h3>
+<div class="scroll"><table id="evidence"></table></div>
+<p class="soft">Score 1 to 5. Imports, US$ m: &lt;2, 2, 3, 5, 10+. Growth a year: &lt;0, 0, 3, 6, 10%+. Unit value, US$/t: &lt;1250, 1250, 1500, 1750, 2000+. India proxy share: &lt;20, 20, 35, 50, 65%+. Shortlist: five largest importers reporting tonnes with unit value above US$1,000. The proxy is India's reported exports ÷ the market's reported imports, not a true market share. Bands were set after seeing the data.</p></section>
+
+<section id="s4"><h2><i>4</i>How much</h2>
+<div class="two">
+<div><h3>Bottom-up<span class="a">A</span></h3><div id="c-vol"></div></div>
+<div><h3>Top-down</h3><div id="c-top"></div></div></div>
+<div class="scroll"><table id="volume"></table></div>
+<h3>Capacity used</h3><div class="track"><i id="m-cap"></i></div><h3>Plan against top-down ceiling</h3><div class="track"><i id="m-top"></i></div><div class="note" id="volnote"></div></section>
+
+<section id="s5"><h2><i>5</i>Money and risk</h2>
+<div class="two"><div><h3>Cost per mat, ₹<span class="a">A</span></h3><div id="c-cost"></div></div>
+<div><h3>Fixed costs a year, ₹ lakh<span class="a">A</span></h3><div id="c-fixed"></div></div>
+<div><h3>Price and exchange rate<span class="a">A</span></h3><div id="c-money"></div></div>
+<div><h3>Stress settings<span class="a">A</span></h3><div id="c-stress"></div></div></div>
+<p class="soft">Exchange rate rounded from about ₹93.2 on 27 Nov 2026.</p>
+<div class="note" id="unit"></div>
+<h3>Stress test</h3><div class="scroll"><table id="stress"></table></div></section>
+
+<section id="s6"><h2><i>6</i>Access and plan</h2>
+<div class="btns" id="mkts"></div><div class="note" id="accnote"></div><div id="usbox">
+<h3>India into the USA, line 57022010</h3>
+<div class="scroll"><table><tr><th>Exporter</th><th>MFN 2026</th><th>Preference shown</th><th>Section 301 forced-labour duty*</th><th>Other</th></tr>
+<tr><td>India</td><td>0%</td><td>None</td><td>10%</td><td>None listed</td></tr>
+<tr><td>Viet Nam</td><td>0%</td><td>None</td><td>12.5%</td><td>None listed</td></tr>
+<tr><td>China</td><td>0%</td><td>None</td><td>12.5%</td><td>2018 Section 301, rate not shown</td></tr></table></div>
+<p class="soft">MacMap lists the measure from 24 July 2026. *Rates from the <a href="https://ustr.gov/sites/default/files/files/Press/Releases/2026/FLIP%20301%20Investigation%20Final%20Action%20FRN%207-23-26%20FINAL.pdf" target="_blank" rel="noopener">USTR final notice</a>; exemption of this coir line is not confirmed, so duty is assumed to apply. MacMap lists no anti-dumping, countervailing or safeguard measure.</p>
+<h3>Non-tariff measures: 15 listed (data year 2018)</h3>
+<div class="scroll"><table class="text"><tr><th>Priority</th><th>Type</th><th>Action before shipping</th></tr>
+<tr><td>B310 labelling (2)</td><td>TBT</td><td>Approve origin and fibre label with buyer</td></tr>
+<tr><td>B820 testing (3)</td><td>TBT</td><td>Quote and test a sample</td></tr>
+<tr><td>A530 fumigation (3, all goods)</td><td>SPS</td><td>Confirm whether coir needs treatment</td></tr></table></div>
+<p class="soft">Priorities are provisional: measure texts have not been read. No licensing measure appears in the summary. Check E320 (prohibition) too.</p>
+</div>
+<h3>Route, risks and plan B</h3>
+<p><b>Route</b><span class="a">A</span>: Alappuzha → Kochi port → sea, possibly transshipped → New York. FOB terms, buyer pays ocean freight. Transit time and freight still need a quote.</p>
+<div class="scroll"><table class="text"><tr><th>Risk</th><th>Response</th></tr>
+<tr><td>Buyer asks India to absorb duty</td><td>Hold a price floor above break-even price</td></tr>
+<tr><td>Coir cost up or demand down</td><td>Supplier quotes; produce to confirmed orders</td></tr>
+<tr><td>Shipment fails a requirement</td><td>Read measure text; test a sample first</td></tr>
+<tr><td>US access worsens</td><td>Plan B: Germany for part of the volume, after a MacMap check</td></tr></table></div>
+<div class="note warn" id="planb"></div>
+<h3>Readiness before the first shipment</h3><p class="soft">Tick only what you have actually checked.</p><div class="track"><i id="m-ready" class="ok"></i></div><div id="checks"></div></section>
+</main>
+
+<footer>Sources: ITC Trade Map (HS 570220 and chapter 57, 2020–25) and ITC Market Access Map (tariff year 2026, NTM year 2018), downloaded by the author; USTR notice; Session 8 class material for the 1.8% figure.</footer>
+</div>
+<div id="mini"></div>
+
+<script>
+// name, imports 2025 US$000, imports 2020, unit value US$/t, India reported exports US$000
+const M=[["USA",21943,15933,1643,13363],["UK",7559,7039,1572,3255],["France",3128,2354,1613,1083],["Germany",2847,2883,2126,2058],["Italy",1959,1178,1577,769]];
+const CRIT=["Market size","Growth","Unit value","India share"];
+const CUTS=[[2,3,5,10],[0,3,6,10],[1250,1500,1750,2000],[20,35,50,65]];
+const markets=M.map(([n,v,v0,uv,ind])=>{const raw=[v/1000,((v/v0)**0.2-1)*100,uv,ind/v*100];
+return{n,v,raw,s:raw.map((x,i)=>1+CUTS[i].filter(c=>x>=c).length)}});
+const PRESETS={"Main":[35,25,20,20],"Growth-led":[20,50,15,15],"Price and fit":[15,15,40,30]};
+const D={w0:35,w1:25,w2:20,w3:20,upw:900,weeks:40,cap:1000,share:0.5,price:3,fx:93,sv:25000,sp:0.25,sc:15,ci:51.74,ca:1.8,c0:90,c1:55,c2:15,c3:18,c4:22,c5:8,c6:12,f0:0.5,f1:1,f2:3,f3:1.5,f4:2,f5:2};
+const SPEC={ // id: label, min, max, step, parent
+upw:["Mats sold a week",0,2000,10,"c-vol"],weeks:["Weeks of supply",1,52,1,"c-vol"],cap:["Capacity, mats a week",100,3000,50,"c-vol"],
+share:["Share of market imports we can win (%)",0.05,5,0.05,"c-top"],
+price:["FOB price a mat (US$)",1,6,0.05,"c-money"],fx:["₹ per US$",70,110,0.5,"c-money"],
+sv:["Volume in a demand shock (mats)",0,60000,500,"c-stress"],sp:["Price cut under pressure (US$)",0,1.5,0.05,"c-stress"],sc:["Cost rise in combined case (₹)",0,80,1,"c-stress"],
+ci:["India's share of world coir exports (%)",0,100,0.01,"c-rca"],ca:["India's share of all world exports (%)",0.5,5,0.05,"c-rca"]
+};
+const COST=["Coir","Labour","Edging and dye","Pack and label","Inland and port","Testing and fumigation","Buffer"],FIX=["Registration","Samples","Marketing and travel","Compliance","Equipment","Administration"];
+COST.forEach((c,i)=>SPEC["c"+i]=[c,0,200,1,"c-cost"]);FIX.forEach((c,i)=>SPEC["f"+i]=[c,0,15,0.5,"c-fixed"]);
+CRIT.forEach((c,i)=>SPEC["w"+i]=[c+" weight",0,100,5,"weights"]);
+const S={...D},$=id=>document.getElementById(id);
+for(const [k,[l,min,max,step,par]] of Object.entries(SPEC)){
+const d=document.createElement("div");d.className="ctl";
+d.innerHTML=`<label for="${k}">${l}</label><input type="range" id="${k}-r" min="${min}" max="${max}" step="${step}" aria-label="${l}"><input type="number" id="${k}" min="${min}" max="${max}" step="${step}">`;
+$(par).appendChild(d);
+const set=e=>{const x=parseFloat(e.target.value);if(!isFinite(x))return;S[k]=Math.min(max,Math.max(min,x));render(e.target.id)};
+d.addEventListener("input",set);d.addEventListener("change",()=>render())}
+for(const n in PRESETS){const b=document.createElement("button");b.type="button";b.textContent=n+" "+PRESETS[n].join("/");b.dataset.p=n;
+b.onclick=()=>{PRESETS[n].forEach((w,i)=>S["w"+i]=w);render()};$("presets").appendChild(b)}
+const BASES=[["2022, tonnes",3598,3395,"/t","other tonne reporters. Adopted basis; not a current premium."],["2022 vs all",3598,3500,"/t","all tonne reporters, India included."],["2025, m²",3.58,2.68,"/m²","other m² reporters. Thin base, about 4% of value."],["2025 vs all",3.58,3.49,"/m²","all m² reporters. Thin base."],["Assume tonnes",3581,3788,"/t","others, assuming India's unit label is wrong. Unverified."]];
+let base_i=0;const CHECKS=["Product specification and HS line confirmed","US duty exemption status for 5702.20 checked","B310 labelling text read","B820 test quoted and sample passed","A530 fumigation need confirmed","E320 prohibition entry read","Supplier quotes replace assumed costs","Freight and transit quote received","Germany access checked in MacMap"],done=new Set();
+BASES.forEach((x,i)=>{const b=document.createElement("button");b.type="button";b.textContent=x[0];b.onclick=()=>{base_i=i;render()};$("bases").appendChild(b)});
+CHECKS.forEach((c,i)=>{const l=document.createElement("label");l.className="check";l.innerHTML=`<input type="checkbox" data-i="${i}"><span>${c}</span>`;l.firstChild.onchange=e=>{e.target.checked?done.add(i):done.delete(i);render()};$("checks").appendChild(l)});
+let view=null;markets.forEach(x=>{const b=document.createElement("button");b.type="button";b.textContent=x.n;b.onclick=()=>{view=x.n;render()};$("mkts").appendChild(b)});
+const STEPS=["Product","Edge","Market","Volume","Money and risk","Access"];let step=0;
+function show(i,scroll){step=i;document.querySelectorAll("main>section").forEach((e,j)=>e.hidden=j!==i);[...$("tabs").children].forEach((e,j)=>e.setAttribute("aria-selected",j===i));
+if(scroll&&$("tabs").getBoundingClientRect().top<=1)document.querySelector("main").scrollIntoView()}
+function go(i){show(i,true);try{history.replaceState(null,"","#s"+(i+1))}catch(e){}}
+STEPS.forEach((n,i)=>{const b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.innerHTML=`<b>${i+1}</b>${n}`;b.onclick=()=>go(i);$("tabs").appendChild(b);
+const p=document.createElement("div");p.className="pager";
+for(const [d,t] of [[-1,"Back"],[1,"Next"]]){const q=document.createElement("button");q.type="button";if(STEPS[i+d]){q.textContent=`${t}: ${STEPS[i+d]}`;q.onclick=()=>{go(i+d);document.querySelector("main").scrollIntoView()}}else q.style.visibility="hidden";p.appendChild(q)}
+$("s"+(i+1)).appendChild(p)});
+const fromHash=()=>{const m=/^#s([1-6])$/.exec(location.hash);show(m?m[1]-1:0)};addEventListener("hashchange",fromHash);
+$("reset").onclick=()=>{Object.assign(S,D);base_i=0;view=null;done.clear();document.querySelectorAll("#checks input").forEach(e=>e.checked=false);render()};
+const num=x=>Math.round(x).toLocaleString("en-US");
+const lakh=x=>(x<0?"−":"")+"₹"+Math.abs(x/1e5).toFixed(2)+" lakh";
+const money=x=>`<span class="${x<0?"neg":""}">${lakh(x)}</span>`;
+function calc(vol,price,cost){const margin=price*S.fx-cost,rev=vol*price*S.fx,profit=vol*margin-S.fixed*1e5;
+return{vol,price,cost,margin,rev,profit,be:margin>0?Math.ceil(S.fixed*1e5/margin-1e-9):null}}
+function render(active){
+S.cost=COST.reduce((a,_,i)=>a+S["c"+i],0);S.fixed=FIX.reduce((a,_,i)=>a+S["f"+i],0);
+for(const k in SPEC){for(const id of [k,k+"-r"])if(id!==active)$(id).value=S[k]}
+const w=[0,1,2,3].map(i=>S["w"+i]),tw=w.reduce((a,b)=>a+b,0);
+const sc=markets.map(m=>tw?m.s.reduce((a,s,i)=>a+s*w[i],0)/tw:0);
+const best=Math.max(...sc),tied=markets.filter((m,i)=>Math.abs(sc[i]-best)<1e-9),win=tied[0];
+const chosen=tw?win:null;
+document.querySelectorAll("#presets button").forEach(b=>b.setAttribute("aria-pressed",PRESETS[b.dataset.p].every((x,i)=>x===w[i])));
+$("scores").innerHTML="<tr><th>Criterion (weight)</th>"+markets.map(m=>`<th>${m.n}</th>`).join("")+"</tr>"+CRIT.map((c,i)=>`<tr><td>${c} (${tw?Math.round(w[i]/tw*100):0}%)</td>`+markets.map(m=>`<td>${m.s[i]}</td>`).join("")+"</tr>").join("")+'<tr class="win"><td>Weighted score</td>'+sc.map(x=>`<td>${x.toFixed(2)}${tw&&Math.abs(x-best)<1e-9?" ★":""}</td>`).join("")+"</tr>";
+$("evidence").innerHTML="<tr><th>Market</th><th>Imports 2025, US$ m</th><th>Growth a year</th><th>US$/t</th><th>India proxy share</th></tr>"+markets.map(m=>`<tr><td>${m.n}</td><td>${m.raw[0].toFixed(2)}</td><td>${m.raw[1].toFixed(1)}%</td><td>${num(m.raw[2])}</td><td>${m.raw[3].toFixed(1)}%</td></tr>`).join("");
+const rob=Object.entries(PRESETS).map(([n,p])=>{const s=markets.map(m=>m.s.reduce((a,x,i)=>a+x*p[i],0)/100);return n+": "+markets[s.indexOf(Math.max(...s))].n});
+$("winnote").innerHTML=(chosen?`<b>${chosen.n}</b> leads at ${best.toFixed(2)}${tied.length>1?" (tied with "+tied.slice(1).map(m=>m.n).join(", ")+"; first listed is used)":""}.`:"Set at least one weight above zero to pick a market.")+` Preset winners: ${rob.join("; ")}.`;
+const rca=S.ci/S.ca;$("rcaout").innerHTML=`<b>RCA ≈ ${rca.toFixed(1)}</b>: ${rca>1?"India has a revealed comparative advantage":"no revealed comparative advantage"}.`;
+const u=BASES[base_i],prem=(u[1]/u[2]-1)*100,f=x=>x.toLocaleString("en-US",{minimumFractionDigits:u[3]==="/m²"?2:0});
+$("uvout").innerHTML=`<b>${prem>=0?"+":"−"}${Math.abs(prem).toFixed(1)}%</b>: India US$${f(u[1])}${u[3]} against US$${f(u[2])} for ${u[4]}`;
+[...$("bases").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===base_i));
+$("bars").innerHTML=markets.map((x,i)=>`<div class="bar${tw&&Math.abs(sc[i]-best)<1e-9?" lead":""}"><span>${x.n}</span><div class="track"><i style="width:${sc[i]*20}%"></i></div><span>${sc[i].toFixed(2)}</span></div>`).join("");
+const m=chosen||markets[0],vol=S.upw*S.weeks,capy=S.cap*S.weeks,top=m.v*1000*S.share/100/S.price,base=calc(vol,S.price,S.cost);
+$("volume").innerHTML=`<tr><th>Check</th><th>Mats</th><th>Value, US$</th></tr><tr><td>Capacity (${num(S.cap)} × ${S.weeks})</td><td>${num(capy)}</td><td>${num(capy*S.price)}</td></tr><tr class="win"><td>Plan (${num(S.upw)} × ${S.weeks})</td><td>${num(vol)}</td><td>${num(vol*S.price)}</td></tr><tr><td>Top-down: ${m.n} US$${(m.v/1000).toFixed(2)} m × ${S.share}% ÷ price</td><td>${num(Math.floor(top))}</td><td>${num(m.v*10*S.share)}</td></tr>`;
+const over=vol>capy,high=vol>top*1.1;
+$("volnote").className="note"+(over||high?" warn":"");
+$("volnote").textContent=`Plan uses ${(vol/capy*100).toFixed(0)}% of capacity and is ${(vol*S.price/(m.v*1000)*100).toFixed(2)}% of ${m.n} imports. `+(over?"It exceeds capacity: lower weekly sales or add capacity.":high?"It is more than 10% above the top-down check: lower the plan or justify a bigger share.":"It is within capacity and not more than 10% above the top-down check.");
+for(const [id,x] of [["m-cap",vol/capy],["m-top",top?vol/top:0]]){$(id).style.width=Math.min(100,x*100)+"%";$(id).className=x>(id==="m-cap"?1:1.1)?"over":"ok"}
+$("unit").innerHTML=`Cost a mat: <b>₹${num(S.cost)}</b>. Fixed costs: <b>${lakh(S.fixed*1e5)}</b>. Margin a mat: ₹${base.margin.toFixed(2)}. Break-even: <b>${base.be===null?"never at this price and cost":num(base.be)+" mats"}</b>. Break-even price at plan volume: ${vol?"US$"+((S.cost+S.fixed*1e5/vol)/S.fx).toFixed(2):"n/a"}.`;
+const shock=Math.min(S.sv,vol),cut=Math.max(0,S.price-S.sp);
+const cases=[["Base",base],["Lower demand",calc(shock,S.price,S.cost)],["Price cut",calc(vol,cut,S.cost)],["Combined",calc(shock,cut,S.cost+S.sc)]];
+const row=(l,f)=>`<tr><td>${l}</td>${cases.map(c=>`<td>${f(c[1])}</td>`).join("")}</tr>`;
+$("stress").innerHTML="<tr><th></th>"+cases.map(c=>`<th>${c[0]}</th>`).join("")+"</tr>"+row("Mats",c=>num(c.vol))+row("Price, US$",c=>c.price.toFixed(2))+row("Cost a mat, ₹",c=>num(c.cost))+row("Margin a mat, ₹",c=>c.margin.toFixed(2))+row("Revenue",c=>lakh(c.rev))+row("Profit",c=>money(c.profit))+row("Break-even, mats",c=>c.be===null?"never":num(c.be)+(c.be>capy?" (over capacity)":""));
+const worst=cases.slice(1).reduce((a,c)=>c[1].profit<a[1].profit?c:a);
+const seen=view||m.n,us=seen==="USA"&&(!!chosen||!!view);
+[...$("mkts").children].forEach(b=>b.setAttribute("aria-pressed",b.textContent===seen));
+$("usbox").hidden=seen!=="USA";
+$("accnote").className="note"+(us?"":" warn");
+$("accnote").textContent=seen==="USA"?(!chosen&&!view?"No market is selected. ":"")+"Assumed extra duty on a US$"+S.price.toFixed(2)+" mat: India US$"+(S.price*0.10).toFixed(2)+", Viet Nam or China US$"+(S.price*0.125).toFixed(2)+" at the same price (importer pays under FOB)."+(chosen&&m.n!=="USA"?` Your scorecard now picks ${m.n}.`:""):`Access for ${seen} has not been checked in MacMap, so no tariff or measure is shown. Check it before choosing this market.`;
+const g=Math.floor(markets[3].v*1000*S.share/100/S.price),gp=calc(g,S.price,S.cost).profit;
+$("planb").textContent=`Germany at the same ${S.share}% share absorbs about ${num(g)} mats; selling only that gives ${lakh(gp)}. It is a partial fallback, and its access is unchecked.`;
+$("o-mkt").textContent=chosen?chosen.n:"None";
+$("o-edge").innerHTML=`RCA ${rca.toFixed(1)}<small>Unit value ${prem>=0?"+":"−"}${Math.abs(prem).toFixed(1)}%, ${u[0]}</small>`;
+$("o-ready").textContent=Math.round(done.size/CHECKS.length*100)+"%";$("m-ready").style.width=done.size/CHECKS.length*100+"%";
+$("o-vol").textContent=num(vol)+" mats";
+$("o-rev").innerHTML=lakh(base.rev)+`<small>US$${num(vol*S.price)}</small>`;
+$("o-pro").textContent=lakh(base.profit);
+$("o-be").innerHTML=base.be===null?"Never":num(base.be)+" mats"+(base.be>capy?"<small>Above capacity</small>":"");
+$("o-worst").innerHTML=lakh(worst[1].profit)+`<small>${worst[0]} case</small>`;
+$("mini").innerHTML=`<span>${chosen?chosen.n:"None"}</span><span>${num(vol)} mats</span><span>Profit ${lakh(base.profit)}</span><span>Worst ${lakh(worst[1].profit)}</span>`}
+render();fromHash();
+</script>
+</body>
+</html>
